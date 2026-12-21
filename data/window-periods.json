@@ -1,0 +1,24 @@
+{
+  "version": "2026-12-21",
+  "unit": "days",
+  "note": "Typical values from CDC and WHO guidance. Not medical advice.",
+  "tests": [
+    {"infection": "HIV", "test": "RNA (PCR)", "earliest": 10, "conclusive": null},
+    {"infection": "HIV", "test": "4th generation antigen/antibody (lab)", "earliest": 18, "conclusive": 45},
+    {"infection": "HIV", "test": "Rapid antibody (finger-prick)", "earliest": 23, "conclusive": 90},
+    {"infection": "Chlamydia", "test": "NAAT/PCR", "earliest": 7, "conclusive": 14},
+    {"infection": "Gonorrhoea", "test": "NAAT/PCR", "earliest": 7, "conclusive": 14},
+    {"infection": "Trichomoniasis", "test": "NAAT/PCR", "earliest": 7, "conclusive": 28},
+    {"infection": "Mycoplasma genitalium", "test": "NAAT/PCR", "earliest": 14, "conclusive": 28},
+    {"infection": "Syphilis", "test": "Treponemal antibody", "earliest": 21, "conclusive": 84},
+    {"infection": "Hepatitis B", "test": "HBsAg", "earliest": 21, "conclusive": 84},
+    {"infection": "Hepatitis C", "test": "Antibody", "earliest": 56, "conclusive": 84},
+    {"infection": "Herpes (HSV-1/2)", "test": "Type-specific IgG", "earliest": 21, "conclusive": 112}
+  ],
+  "sources": [
+    "https://www.cdc.gov/std/treatment-guidelines/",
+    "https://www.cdc.gov/hiv/testing/",
+    "https://www.who.int/news-room/fact-sheets/detail/sexually-transmitted-infections-(stis)"
+  ],
+  "reviewed_by": "Dr. Kashif Nabi, DHA licence 00230363-003, STD TEST Clinic Dubai (https://stdtest.clinic/)"
+}
