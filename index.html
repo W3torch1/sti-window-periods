@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STI Window Periods: Open Reference and Test-Date Calculator</title>
+<meta name="description" content="Open, evidence-based reference of STI and HIV testing window periods with a free calculator for earliest and conclusive test dates. Sources: CDC and WHO.">
+<style>
+:root{--p:#630f9b;--g:#1f9d55;--bg:#faf7fd;--t:#1d1b22}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--t);background:var(--bg)}
+header{background:var(--p);color:#fff;padding:32px 20px}header h1{margin:0 0 6px;font-size:1.7rem}header p{margin:0;opacity:.9}
+main{max-width:860px;margin:0 auto;padding:24px 20px}
+.card{background:#fff;border-radius:12px;padding:20px;margin:0 0 22px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{color:var(--p);font-size:1.25rem;margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{padding:8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}th{background:#f3eafb}
+label{font-weight:600}input[type=date]{font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px;margin:6px 0 12px}
+.ok{color:var(--g);font-weight:600}.wait{color:#a15c00;font-weight:600}
+footer{max-width:860px;margin:0 auto;padding:10px 20px 40px;font-size:.9rem;color:#555}
+a{color:var(--p)}
+</style>
+</head>
+<body>
+<header><h1>STI window periods</h1><p>An open reference and test-date calculator, based on CDC and WHO guidance.</p></header>
+<main>
+<section class="card">
+<h2>Test-date calculator</h2>
+<label for="d">Date of the possible exposure</label><br>
+<input type="date" id="d">
+<div id="out" aria-live="polite"><p>Pick a date to see when each test becomes reliable.</p></div>
+</section>
+<section class="card">
+<h2>What is a window period?</h2>
+<p>A window period is the time between a possible exposure and the point when a test can reliably detect an infection. A test taken too early can be negative even when an infection is present. The "earliest" column below is when a test can first pick up most infections; the "conclusive" column is when a negative result can usually be trusted.</p>
+<table id="tbl"><thead><tr><th>Infection</th><th>Test</th><th>Earliest</th><th>Conclusive</th></tr></thead><tbody></tbody></table>
+<p><small>If you took PEP or PrEP, have symptoms, or are pregnant, follow your doctor's plan: these can change the timing.</small></p>
+</section>
+<section class="card">
+<h2>Sources</h2>
+<ul>
+<li><a href="https://www.cdc.gov/std/treatment-guidelines/">CDC: Sexually Transmitted Infections Treatment Guidelines</a></li>
+<li><a href="https://www.cdc.gov/hiv/testing/">CDC: HIV testing</a></li>
+<li><a href="https://www.who.int/news-room/fact-sheets/detail/sexually-transmitted-infections-(stis)">WHO: Sexually transmitted infections fact sheet</a></li>
+</ul>
+<p>The data is also available as <a href="data/window-periods.json">window-periods.json</a> under CC BY 4.0.</p>
+</section>
+<section class="card">
+<h2>Medical review</h2>
+<p>Reviewed by Dr. Kashif Nabi, DHA-licensed physician (licence 00230363-003) at <a href="https://stdtest.clinic/">STD TEST Clinic Dubai</a>. For a fuller, regularly updated version, see the clinic's <a href="https://stdtest.clinic/window-period-calculator/">STI window period calculator</a>. If you are in Dubai and need testing, read about <a href="https://stdtest.clinic/std-test-dubai/">private STD testing in Dubai</a>.</p>
+</section>
+</main>
+<footer>General health information, not medical advice. Content CC BY 4.0, code MIT. Last reviewed 21 December 2026.</footer>
+<script>
+const T=[["HIV","RNA (PCR)",10,null],["HIV","4th generation antigen/antibody (lab)",18,45],["HIV","Rapid antibody (finger-prick)",23,90],["Chlamydia","NAAT/PCR",7,14],["Gonorrhoea","NAAT/PCR",7,14],["Trichomoniasis","NAAT/PCR",7,28],["Mycoplasma genitalium","NAAT/PCR",14,28],["Syphilis","Treponemal antibody",21,84],["Hepatitis B","HBsAg",21,84],["Hepatitis C","Antibody",56,84],["Herpes (HSV-1/2)","Type-specific IgG",21,112]];
+const fmt=n=>n==null?"not used alone":(n%7===0&&n>=21?(n/7)+" weeks":n+" days");
+const tb=document.querySelector('#tbl tbody');
+T.forEach(r=>{const tr=document.createElement('tr');[r[0],r[1],fmt(r[2]),fmt(r[3])].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+const out=document.getElementById('out');
+document.getElementById('d').addEventListener('change',e=>{
+ const d=new Date(e.target.value+'T00:00:00'); if(isNaN(d))return;
+ const now=new Date(); now.setHours(0,0,0,0);
+ const add=n=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+ const show=x=>x.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+ const tbl=document.createElement('table');tbl.innerHTML='<thead><tr><th>Test</th><th>Earliest</th><th>Conclusive</th></tr></thead>';
+ const b=document.createElement('tbody');
+ T.forEach(r=>{const tr=document.createElement('tr');const c1=document.createElement('td');c1.textContent=r[0]+' – '+r[1];tr.appendChild(c1);
+  [r[2],r[3]].forEach(n=>{const td=document.createElement('td');if(n==null){td.textContent='–'}else{const x=add(n);td.textContent=show(x);td.className=x<=now?'ok':'wait'}tr.appendChild(td)});b.appendChild(tr)});
+ tbl.appendChild(b);out.replaceChildren(tbl);const p=document.createElement('p');p.innerHTML='<small><span class="ok">Green</span>: date has passed. <span class="wait">Amber</span>: still in the window.</small>';out.appendChild(p);
+});
+</script>
+</body>
+</html>
